@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Add Chart.js for reports -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #4361ee;
+  --secondary: #3f37c9;
+  --success: #4cc9f0;
+  --danger: #f72585;
+  --warning: #f8961e;
+  --info: #4895ef;
+  --light: #f8f9fa;
+  --dark: #212529;
+  --gray: #6c757d;
+  --light-gray: #e9ecef;
+  --sidebar-width: 250px;
+  --header-height: 70px;
+  --border-radius: 10px;
+  --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f5f7fb;
+  color: var(--dark);
+  line-height: 1.6;
+}
+
+/* Login Page */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+  padding: 20px;
+}
+
+.login-box {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  overflow: hidden;
+  animation: fadeIn 0.5s ease;
+}
+
+.login-header {
+  background: var(--primary);
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+.login-header h2 {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.login-header p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.login-body {
+  padding: 25px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--dark);
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid var(--light-gray);
+  border-radius: 8px;
+  font-size: 15px;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+}
+
+.input-icon {
+  position: absolute;
+  right: 15px;
+  top: 40px;
+  color: var(--gray);
+}
+
+.btn {
+  display: inline-block;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  padding: 12px 20px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: none;
+  transition: var(--transition);
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--secondary);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #d1146a;
+  transform: translateY(-2px);
+}
+
+.login-footer {
+  text-align: center;
+  padding: 15px 25px 25px;
+  border-top: 1px solid var(--light-gray);
+  font-size: 14px;
+  color: var(--gray);
+}
+
+/* Dashboard Layout */
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--dark);
+  color: white;
+  transition: var(--transition);
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.sidebar-header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header h3 {
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0;
+}
+
+.sidebar-menu {
+  padding: 10px 0;
+}
+
+.menu-item {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+}
+
+.menu-item:hover, .menu-item.active {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border-left-color: var(--primary);
+}
+
+.menu-item i {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  position: relative;
+}
+
+.header {
+  height: var(--header-height);
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.user-info img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.user-role {
+  font-size: 13px;
+  color: var(--gray);
+}
+
+.content {
+  padding: 25px;
+}
+
+.card {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--light-gray);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 18px;
+  margin: 0;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* Table Styles */
+.table-responsive {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.table th {
+  background-color: var(--light);
+  font-weight: 600;
+}
+
+.table tr:hover {
+  background-color: rgba(67, 97, 238, 0.03);
+}
+
+/* Form Styles */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10px;
+}
+
+.form-col {
+  flex: 1;
+  padding: 0 10px;
+  margin-bottom: 15px;
+  min-width: 200px;
+}
+
+/* Button Styles */
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+.btn-success:hover {
+  background: #3ab7d8;
+  color: white;
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: white;
+}
+
+.btn-warning:hover {
+  background: #e4850d;
+  color: white;
+}
+
+.btn-info {
+  background: var(--info);
+  color: white;
+}
+
+.btn-info:hover {
+  background: #3a86df;
+  color: white;
+}
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-success {
+  background: rgba(76, 201, 240, 0.15);
+  color: var(--success);
+}
+
+.badge-danger {
+  background: rgba(247, 37, 133, 0.15);
+  color: var(--danger);
+}
+
+.badge-warning {
+  background: rgba(248, 150, 30, 0.15);
+  color: var(--warning);
+}
+
+/* Search Results */
+.search-results {
+  margin-top: 15px;
+}
+
+.result-item {
+  background: var(--light);
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.result-info h4 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.result-info p {
+  margin: 0;
+  color: var(--gray);
+  font-size: 14px;
+} 
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 70px;
+  }
+  
+  .sidebar:hover, .sidebar.mobile-open {
+    transform: translateX(0);
+    width: var(--sidebar-width);
+  }
+  
+  .main-content {
+    margin-left: 70px;
+  }
+  
+  .menu-item span {
+    display: none;
+  }
+  
+  .sidebar:hover .menu-item span, 
+  .sidebar.mobile-open .menu-item span {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 0;
+  }
+  
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .menu-toggle {
+    display: block;
+  }
+  
+  .form-col {
+    flex: 100%;
+  }
+  
+  .header {
+    padding: 0 15px;
+  }
+  
+  .content {
+    padding: 15px;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--dark);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+@media (max-width: 576px) {
+  .menu-toggle {
+    display: block;
+  }
+  
+  .user-details {
+    display: none;
+  }
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--light-gray);
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+}
+
+.tab.active {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.5s ease;
+}
+
+/* Stats Cards */
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-right: 15px;
+}
+
+.stat-icon.primary {
+  background: rgba(67, 97, 238, 0.15);
+  color: var(--primary);
+}
+
+.stat-icon.success {
+  background: rgba(76, 201, 240, 0.15);
+  color: var(--success);
+}
+
+.stat-icon.warning {
+  background: rgba(248, 150, 30, 0.15);
+  color: var(--warning);
+}
+
+.stat-icon.danger {
+  background: rgba(247, 37, 133, 0.15);
+  color: var(--danger);
+}
+
+.stat-details h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.stat-details p {
+  margin: 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+/* Reports Specific Styles */
+.report-filters {
+  background: var(--light);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  margin-bottom: 20px;
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  margin-bottom: 20px;
+}
+
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.report-stat-item {
+  background: white;
+  padding: 15px;
+  border-radius: var(--border-radius);
+  text-align: center;
+  box-shadow: var(--box-shadow);
+}
+
+.report-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 5px;
+}
+
+.report-stat-label {
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.report-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.report-summary {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 20px;
+  margin-top: 20px;
+  box-shadow: var(--box-shadow);
+}
+
+.profit-highlight {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.loss-highlight {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.report-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.report-tab-btn {
+  padding: 10px 20px;
+  background: white;
+  border: 1px solid var(--light-gray);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.report-tab-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.report-tab-btn:hover:not(.active) {
+  background: var(--light);
+}
+
+/* Date Range Picker */
+.date-range-picker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.date-input {
+  padding: 8px 12px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Print Styles */
+@media print {
+  .sidebar, .header, .report-filters, .report-actions {
+    display: none !important;
+  }
+  
+  .main-content {
+    margin-left: 0 !important;
+  }
+  
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+  }
+}
+
+/* Loading Spinner */
+.spinner {
+  border: 3px solid var(--light-gray);
+  border-top: 3px solid var(--primary);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Top Products Grid */
+.top-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Sales Trend Indicator */
+.trend-up {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.trend-down {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* Comparison Cards */
+.comparison-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.comparison-card {
+  background: white;
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: var(--box-shadow);
+}
+
+.comparison-card h4 {
+  margin-bottom: 15px;
+  color: var(--dark);
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="login-container">
+  <div class="login-box">
+    <div class="login-header">
+      <h2>Shop Management System</h2>
+      <p>Sign in to your account</p>
+    </div>
+    <div class="login-body">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+        <span class="input-icon"><i class="fas fa-user"></i></span>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+        <span class="input-icon"><i class="fas fa-lock"></i></span>
+      </div>
+      <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role" class="form-control">
+          <option value="admin">Admin</option>
+          <option value="salesman">Salesman</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <button class="btn btn-primary btn-block" onclick="login()">Login</button>
+      </div>
+    </div>
+    <div class="login-footer">
+      <p>Having trouble? <a href="#" onclick="resetUsers()">Reset to default users</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Dashboard -->
+<div id="adminPage" class="dashboard hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>Shop Manager</h3>
+    </div>
+    <div class="sidebar-menu">
+      <a href="#" class="menu-item active" data-tab="dashboard-tab">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="menu-item" data-tab="users-tab">
+        <i class="fas fa-users"></i>
+        <span>Manage Users</span>
+      </a>
+      <a href="#" class="menu-item" data-tab="products-tab">
+        <i class="fas fa-box"></i>
+        <span>Manage Products</span>
+      </a>
+      <a href="#" class="menu-item" data-tab="reports-tab">
+        <i class="fas fa-chart-bar"></i>
+        <span>Reports</span>
+      </a>
+      <a href="#" class="menu-item" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <div class="header">
+      <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="user-info">
+        <img src="https://ui-avatars.com/api/?name=Admin+User&background=4361ee&color=fff" alt="User">
+        <div class="user-details">
+          <span class="user-name" id="adminUserName">Admin User</span>
+          <span class="user-role">Administrator</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <div class="tab-content active" id="dashboard-tab">
+        <h2 class="mb-4">Admin Dashboard</h2>
+        
+        <div class="stats-container">
+          <div class="stat-card">
+            <div class="stat-icon primary">
+              <i class="fas fa-boxes"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="totalProducts">0</h3>
+              <p>Total Products</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon success">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="totalSales">0</h3>
+              <p>Total Sales</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon warning">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="totalUsers">0</h3>
+              <p>Total Users</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon danger">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="totalRevenue">$0</h3>
+              <p>Total Revenue</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Transactions</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                    <th>Salesman</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTransactions">
+                  <!-- Recent transactions will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="users-tab">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Manage Users</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-col">
+                <input type="text" id="newUsername" class="form-control" placeholder="Username">
+              </div>
+              <div class="form-col">
+                <input type="password" id="newPassword" class="form-control" placeholder="Password">
+              </div>
+              <div class="form-col">
+                <select id="newRole" class="form-control">
+                  <option value="admin">Admin</option>
+                  <option value="salesman">Salesman</option>
+                </select>
+              </div>
+              <div class="form-col">
+                <button class="btn btn-primary btn-block" onclick="addUser()">Add User</button>
+              </div>
+            </div>
+            
+            <div class="table-responsive mt-4">
+              <table class="table" id="usersTable">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Users will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="products-tab">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Manage Products</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-col">
+                <input type="text" id="productName" class="form-control" placeholder="Product Name">
+              </div>
+              <div class="form-col">
+                <input type="number" id="productPrice" class="form-control" placeholder="Price">
+              </div>
+              <div class="form-col">
+                <input type="number" id="productCost" class="form-control" placeholder="Cost">
+              </div>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-col">
+                <input type="text" id="productLocation" class="form-control" placeholder="Location">
+              </div>
+              <div class="form-col">
+                <input type="number" id="productQuantity" class="form-control" placeholder="Quantity">
+              </div>
+              <div class="form-col">
+                <button class="btn btn-primary btn-block" onclick="addProduct()">Add Product</button>
+              </div>
+            </div>
+            
+            <div class="table-responsive mt-4">
+              <table class="table" id="productsTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Cost</th>
+                    <th>Location</th>
+                    <th>Quantity</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Products will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="reports-tab">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Advanced Reports</h3>
+          </div>
+          <div class="card-body">
+            <!-- Report Filters -->
+            <div class="report-filters">
+              <div class="form-row">
+                <div class="form-col">
+                  <label>Report Type</label>
+                  <select id="reportType" class="form-control" onchange="generateReport()">
+                    <option value="sales">Sales Report</option>
+                    <option value="profit">Profit Analysis</option>
+                    <option value="inventory">Inventory Report</option>
+                    <option value="performance">Sales Performance</option>
+                    <option value="topProducts">Top Products</option>
+                  </select>
+                </div>
+                <div class="form-col">
+                  <label>Date Range</label>
+                  <div class="date-range-picker">
+                    <input type="date" id="startDate" class="date-input" onchange="generateReport()">
+                    <span>to</span>
+                    <input type="date" id="endDate" class="date-input" onchange="generateReport()">
+                  </div>
+                </div>
+                <div class="form-col">
+                  <label>Salesman</label>
+                  <select id="salesmanFilter" class="form-control" onchange="generateReport()">
+                    <option value="all">All Salespeople</option>
+                    <!-- Salesmen options will be populated -->
+                  </select>
+                </div>
+                <div class="form-col">
+                  <label>&nbsp;</label>
+                  <button class="btn btn-primary btn-block" onclick="generateReport()">
+                    <i class="fas fa-sync-alt"></i> Generate Report
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Report Stats Summary -->
+            <div class="report-stats" id="reportStats">
+              <!-- Stats will be populated here -->
+            </div>
+
+            <!-- Report Tabs -->
+            <div class="report-tabs" id="reportTabs">
+              <button class="report-tab-btn active" onclick="showReportTab('chart')">
+                <i class="fas fa-chart-line"></i> Charts
+              </button>
+              <button class="report-tab-btn" onclick="showReportTab('table')">
+                <i class="fas fa-table"></i> Data Table
+              </button>
+              <button class="report-tab-btn" onclick="showReportTab('summary')">
+                <i class="fas fa-file-alt"></i> Summary
+              </button>
+            </div>
+
+            <!-- Charts Section -->
+            <div id="chartTab" class="tab-content active">
+              <div class="form-row">
+                <div class="form-col">
+                  <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Table Section -->
+            <div id="tableTab" class="tab-content">
+              <div class="table-responsive">
+                <table class="table" id="reportTable">
+                  <thead id="reportTableHeader">
+                    <!-- Headers will be populated -->
+                  </thead>
+                  <tbody id="reportTableBody">
+                    <!-- Data will be populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div id="summaryTab" class="tab-content">
+              <div class="report-summary" id="reportSummary">
+                <!-- Summary will be populated -->
+              </div>
+              
+              <div class="top-products-grid" id="topProductsGrid">
+                <!-- Top products will be shown here -->
+              </div>
+            </div>
+
+            <!-- Report Actions -->
+            <div class="report-actions">
+              <button class="btn btn-success" onclick="exportReport('csv')">
+                <i class="fas fa-file-csv"></i> Export CSV
+              </button>
+              <button class="btn btn-info" onclick="exportReport('pdf')">
+                <i class="fas fa-file-pdf"></i> Print PDF
+              </button>
+              <button class="btn btn-warning" onclick="saveReport()">
+                <i class="fas fa-save"></i> Save Report
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Salesman Dashboard -->
+<div id="salesmanPage" class="dashboard hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>Shop Manager</h3>
+    </div>
+    <div class="sidebar-menu">
+      <a href="#" class="menu-item active" data-tab="sales-dashboard">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="menu-item" data-tab="sales-products">
+        <i class="fas fa-search"></i>
+        <span>Search Product</span>
+      </a>
+      <a href="#" class="menu-item" data-tab="sales-transactions">
+        <i class="fas fa-receipt"></i>
+        <span>Transactions</span>
+      </a>
+      <a href="#" class="menu-item" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <div class="header">
+      <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="user-info">
+        <img src="https://ui-avatars.com/api/?name=Sales+User&background=3f37c9&color=fff" alt="User">
+        <div class="user-details">
+          <span class="user-name" id="salesUserName">Sales User</span>
+          <span class="user-role">Salesperson</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="content">
+      <div class="tab-content active" id="sales-dashboard">
+        <h2 class="mb-4">Sales Dashboard</h2>
+        
+        <div class="stats-container">
+          <div class="stat-card">
+            <div class="stat-icon primary">
+              <i class="fas fa-cart-plus"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="salesToday">0</h3>
+              <p>Sales Today</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon success">
+              <i class="fas fa-money-bill"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="revenueToday">Tsh0</h3>
+              <p>Revenue Today</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon warning">
+              <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-details">
+              <h3 id="lowStock">0</h3>
+              <p>Low Stock Items</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="sales-products">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Search Product</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-col">
+                <input type="text" id="searchQuery" class="form-control" placeholder="Enter product name or ID">
+              </div>
+              <div class="form-col">
+                <button class="btn btn-primary btn-block" onclick="searchProduct()">Search</button>
+              </div>
+            </div>
+            
+            <div class="search-results mt-4" id="searchResult">
+              <!-- Search results will appear here -->
+            </div>
+          </div>
+        </div>
+        
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Add Sale</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-col">
+                <input type="text" id="saleProductId" class="form-control" placeholder="Product ID">
+              </div>
+              <div class="form-col">
+                <input type="number" id="saleQuantity" class="form-control" placeholder="Quantity">
+              </div>
+              <div class="form-col">
+                <select id="paymentMethod" class="form-control">
+                  <option value="Cash">Cash</option>
+                  <option value="Mobile">Mobile</option>
+                  <option value="Bank">Bank</option>
+                </select>
+              </div>
+              <div class="form-col">
+                <button class="btn btn-success btn-block" onclick="addSale()">Add Sale</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="sales-transactions">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">My Transactions</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table" id="transactionsTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Transactions will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Variables ---
+let products = JSON.parse(localStorage.getItem('products')) || [];
+let sales = JSON.parse(localStorage.getItem('sales')) || [];
+let users = JSON.parse(localStorage.getItem('users')) || [];
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+let charts = {
+    salesChart: null,
+    comparisonChart: null
+};
+
+// --- Auto-create default users if none ---
+function createDefaultUsers(){
+    users = [
+        {username:'admin', password:'admin123', role:'admin'},
+        {username:'sales1', password:'sales123', role:'salesman'}
+    ];
+    localStorage.setItem('users', JSON.stringify(users));
+}
+if(!localStorage.getItem('users')) createDefaultUsers();
+
+// --- Reset Users Function ---
+function resetUsers(){
+    if(confirm('This will delete all users and recreate default Admin & Salesman. Continue?')){
+        localStorage.removeItem('users');
+        localStorage.removeItem('products');
+        localStorage.removeItem('sales');
+        localStorage.removeItem('currentUser');
+        createDefaultUsers();
+        alert('Default users recreated! Refresh the page to login.');
+        location.reload();
+    }
+}
+
+// --- Save all data ---
+function saveAll(){
+    localStorage.setItem('products', JSON.stringify(products));
+    localStorage.setItem('sales', JSON.stringify(sales));
+    localStorage.setItem('users', JSON.stringify(users));
+}
+
+// --- Logout ---
+function logout(){
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    location.reload();
+}
+
+// --- Login ---
+function login(){
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+
+    const user = users.find(u=>u.username===username && u.password===password && u.role===role);
+    if(user){
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        renderDashboard();
+    } else alert('Invalid credentials or role!');
+}
+
+// --- Render Dashboard based on role ---
+function renderDashboard(){
+    document.getElementById('loginPage').classList.add('hidden');
+    if(currentUser.role==='admin') {
+        document.getElementById('adminPage').classList.remove('hidden');
+        document.getElementById('adminUserName').textContent = currentUser.username;
+        updateAdminStats();
+        populateSalesmanFilter();
+        generateReport(); // Generate initial report
+    } else {
+        document.getElementById('salesmanPage').classList.remove('hidden');
+        document.getElementById('salesUserName').textContent = currentUser.username;
+        updateSalesStats();
+    }
+
+    renderUsers();
+    renderProducts();
+    renderTransactions();
+    setupTabNavigation();
+}
+
+// Setup tab navigation
+function setupTabNavigation() {
+    const menuItems = document.querySelectorAll('.menu-item[data-tab]');
+    menuItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Remove active class from all menu items and tabs
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            // Add active class to clicked menu item
+            this.classList.add('active');
+            
+            // Show corresponding tab content
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+            
+            // If reports tab is clicked, refresh report
+            if (tabId === 'reports-tab') {
+                generateReport();
+            }
+        });
+    });
+}
+
+// Toggle sidebar on mobile
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('mobile-open');
+}
+
+// Update admin dashboard statistics
+function updateAdminStats() {
+    document.getElementById('totalProducts').textContent = products.length;
+    document.getElementById('totalSales').textContent = sales.length;
+    document.getElementById('totalUsers').textContent = users.length;
+    
+    // Calculate total revenue
+    const totalRevenue = sales.reduce((total, sale) => total + (sale.price * sale.quantity), 0);
+    document.getElementById('totalRevenue').textContent = 'Tsh' + totalRevenue.toFixed(2);
+    
+    // Show recent transactions (last 10)
+    const recentSales = sales.slice(-10).reverse();
+    const tbody = document.getElementById('recentTransactions');
+    tbody.innerHTML = '';
+    
+    recentSales.forEach(s => {
+        const product = products.find(p => p.id === s.productId);
+        tbody.innerHTML += `
+            <tr>
+                <td>${s.id}</td>
+                <td>${product ? product.name : s.productId}</td>
+                <td>${s.quantity}</td>
+                <td>Tsh${s.price}</td>
+                <td>${s.payment}</td>
+                <td>${s.date}</td>
+                <td>${s.salesman}</td>
+            </tr>
+        `;
+    });
+}
+
+// Update sales dashboard statistics
+function updateSalesStats() {
+    const today = new Date().toISOString().split('T')[0];
+    const todaySales = sales.filter(s => s.date === today && s.salesman === currentUser.username);
+    
+    document.getElementById('salesToday').textContent = todaySales.length;
+    
+    const todayRevenue = todaySales.reduce((total, sale) => total + (sale.price * sale.quantity), 0);
+    document.getElementById('revenueToday').textContent = 'Tsh' + todayRevenue.toFixed(2);
+    
+    const lowStockItems = products.filter(p => p.quantity < 10);
+    document.getElementById('lowStock').textContent = lowStockItems.length;
+}
+
+// --- Populate Salesman Filter ---
+function populateSalesmanFilter() {
+    const select = document.getElementById('salesmanFilter');
+    const salesmen = users.filter(u => u.role === 'salesman').map(u => u.username);
+    
+    select.innerHTML = '<option value="all">All Salespeople</option>';
+    salesmen.forEach(salesman => {
+        select.innerHTML += `<option value="${salesman}">${salesman}</option>`;
+    });
+}
+
+// --- Report Generation ---
+function generateReport() {
+    const reportType = document.getElementById('reportType').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const salesman = document.getElementById('salesmanFilter').value;
+    
+    // Set default dates if not set
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    if (!startDate) document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+    if (!endDate) document.getElementById('endDate').value = today.toISOString().split('T')[0];
+    
+    // Filter sales based on criteria
+    let filteredSales = sales.filter(s => {
+        const saleDate = new Date(s.date);
+        const start = startDate ? new Date(startDate) : lastMonth;
+        const end = endDate ? new Date(endDate) : today;
+        
+        const dateValid = saleDate >= start && saleDate <= end;
+        const salesmanValid = salesman === 'all' || s.salesman === salesman;
+        
+        return dateValid && salesmanValid;
+    });
+    
+    switch(reportType) {
+        case 'sales':
+            generateSalesReport(filteredSales);
+            break;
+        case 'profit':
+            generateProfitReport(filteredSales);
+            break;
+        case 'inventory':
+            generateInventoryReport();
+            break;
+        case 'performance':
+            generatePerformanceReport(filteredSales);
+            break;
+        case 'topProducts':
+            generateTopProductsReport(filteredSales);
+            break;
+    }
+}
+
+// --- Sales Report ---
+function generateSalesReport(filteredSales) {
+    // Calculate stats
+    const totalSales = filteredSales.length;
+    const totalRevenue = filteredSales.reduce((sum, sale) => sum + (sale.price * sale.quantity), 0);
+    const totalQuantity = filteredSales.reduce((sum, sale) => sum + sale.quantity, 0);
+    const avgSaleValue = totalSales > 0 ? totalRevenue / totalSales : 0;
+    
+    // Update stats
+    document.getElementById('reportStats').innerHTML = `
+        <div class="report-stat-item">
+            <div class="report-stat-value">${totalSales}</div>
+            <div class="report-stat-label">Total Sales</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalRevenue.toFixed(2)}</div>
+            <div class="report-stat-label">Total Revenue</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${totalQuantity}</div>
+            <div class="report-stat-label">Total Items Sold</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${avgSaleValue.toFixed(2)}</div>
+            <div class="report-stat-label">Avg Sale Value</div>
+        </div>
+    `;
+    
+    // Create chart
+    createSalesChart(filteredSales);
+    
+    // Update table
+    updateReportTable(filteredSales);
+    
+    // Update summary
+    document.getElementById('reportSummary').innerHTML = `
+        <h4>Sales Report Summary</h4>
+        <p>Total sales in the selected period: <strong>${totalSales}</strong></p>
+        <p>Total revenue generated: <strong class="profit-highlight">Tsh${totalRevenue.toFixed(2)}</strong></p>
+        <p>Average sale value: <strong>Tsh${avgSaleValue.toFixed(2)}</strong></p>
+    `;
+}
+
+// --- Profit Report ---
+function generateProfitReport(filteredSales) {
+    // Calculate profit for each sale
+    const salesWithProfit = filteredSales.map(sale => {
+        const product = products.find(p => p.id === sale.productId);
+        const cost = product ? product.cost : 0;
+        const revenue = sale.price * sale.quantity;
+        const totalCost = cost * sale.quantity;
+        const profit = revenue - totalCost;
+        const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
+        
+        return { ...sale, productName: product ? product.name : sale.productId, profit, margin };
+    });
+    
+    const totalProfit = salesWithProfit.reduce((sum, sale) => sum + sale.profit, 0);
+    const totalRevenue = salesWithProfit.reduce((sum, sale) => sum + (sale.price * sale.quantity), 0);
+    const avgMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+    
+    // Update stats
+    document.getElementById('reportStats').innerHTML = `
+        <div class="report-stat-item">
+            <div class="report-stat-value ${totalProfit >= 0 ? 'profit-highlight' : 'loss-highlight'}">
+                Tsh${totalProfit.toFixed(2)}
+            </div>
+            <div class="report-stat-label">Total Profit</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${avgMargin.toFixed(1)}%</div>
+            <div class="report-stat-label">Avg Profit Margin</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${salesWithProfit.length}</div>
+            <div class="report-stat-label">Profitable Sales</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalRevenue.toFixed(2)}</div>
+            <div class="report-stat-label">Total Revenue</div>
+        </div>
+    `;
+    
+    // Create profit chart
+    createProfitChart(salesWithProfit);
+    
+    // Update table
+    updateProfitTable(salesWithProfit);
+    
+    // Update summary
+    document.getElementById('reportSummary').innerHTML = `
+        <h4>Profit Analysis Summary</h4>
+        <p>Total profit: <strong class="${totalProfit >= 0 ? 'profit-highlight' : 'loss-highlight'}">Tsh${totalProfit.toFixed(2)}</strong></p>
+        <p>Average profit margin: <strong>${avgMargin.toFixed(1)}%</strong></p>
+        <p>Number of profitable sales: <strong>${salesWithProfit.filter(s => s.profit > 0).length}</strong></p>
+    `;
+}
+
+// --- Inventory Report ---
+function generateInventoryReport() {
+    const lowStock = products.filter(p => p.quantity < 10).length;
+    const outOfStock = products.filter(p => p.quantity === 0).length;
+    const totalInventoryValue = products.reduce((sum, p) => sum + (p.cost * p.quantity), 0);
+    const totalPotentialRevenue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+    
+    // Update stats
+    document.getElementById('reportStats').innerHTML = `
+        <div class="report-stat-item">
+            <div class="report-stat-value ${lowStock > 0 ? 'loss-highlight' : 'profit-highlight'}">
+                ${lowStock}
+            </div>
+            <div class="report-stat-label">Low Stock Items</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value ${outOfStock > 0 ? 'loss-highlight' : ''}">
+                ${outOfStock}
+            </div>
+            <div class="report-stat-label">Out of Stock</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalInventoryValue.toFixed(2)}</div>
+            <div class="report-stat-label">Inventory Value</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalPotentialRevenue.toFixed(2)}</div>
+            <div class="report-stat-label">Potential Revenue</div>
+        </div>
+    `;
+    
+    // Create inventory chart
+    createInventoryChart();
+    
+    // Update table
+    updateInventoryTable();
+    
+    // Update summary and show low stock items
+    document.getElementById('reportSummary').innerHTML = `
+        <h4>Inventory Report Summary</h4>
+        <p>Total products in inventory: <strong>${products.length}</strong></p>
+        <p>Inventory value: <strong>Tsh${totalInventoryValue.toFixed(2)}</strong></p>
+        <p>Potential revenue if all sold: <strong class="profit-highlight">Tsh${totalPotentialRevenue.toFixed(2)}</strong></p>
+        <p class="${lowStock > 0 ? 'loss-highlight' : ''}">Low stock items (less than 10): <strong>${lowStock}</strong></p>
+        <p class="${outOfStock > 0 ? 'loss-highlight' : ''}">Out of stock items: <strong>${outOfStock}</strong></p>
+    `;
+    
+    // Show low stock items
+    const lowStockItems = products.filter(p => p.quantity < 10);
+    let lowStockHTML = '<h4>Low Stock Items</h4>';
+    if (lowStockItems.length > 0) {
+        lowStockItems.forEach(item => {
+            lowStockHTML += `
+                <div class="result-item">
+                    <div class="result-info">
+                        <h4>${item.name} (${item.id})</h4>
+                        <p>Current stock: ${item.quantity} | Location: ${item.location}</p>
+                    </div>
+                    <span class="badge ${item.quantity === 0 ? 'badge-danger' : 'badge-warning'}">
+                        ${item.quantity === 0 ? 'Out of Stock' : 'Low Stock'}
+                    </span>
+                </div>
+            `;
+        });
+    } else {
+        lowStockHTML += '<p>No low stock items found.</p>';
+    }
+    document.getElementById('topProductsGrid').innerHTML = lowStockHTML;
+}
+
+// --- Performance Report ---
+function generatePerformanceReport(filteredSales) {
+    // Group sales by salesman
+    const salesmanPerformance = {};
+    filteredSales.forEach(sale => {
+        if (!salesmanPerformance[sale.salesman]) {
+            salesmanPerformance[sale.salesman] = {
+                sales: 0,
+                revenue: 0,
+                quantity: 0,
+                transactions: 0
+            };
+        }
+        salesmanPerformance[sale.salesman].sales += 1;
+        salesmanPerformance[sale.salesman].revenue += sale.price * sale.quantity;
+        salesmanPerformance[sale.salesman].quantity += sale.quantity;
+        salesmanPerformance[sale.salesman].transactions += 1;
+    });
+    
+    const salesmen = Object.keys(salesmanPerformance);
+    const totalRevenue = Object.values(salesmanPerformance).reduce((sum, perf) => sum + perf.revenue, 0);
+    
+    // Update stats
+    document.getElementById('reportStats').innerHTML = `
+        <div class="report-stat-item">
+            <div class="report-stat-value">${salesmen.length}</div>
+            <div class="report-stat-label">Active Salespeople</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${filteredSales.length}</div>
+            <div class="report-stat-label">Total Transactions</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalRevenue.toFixed(2)}</div>
+            <div class="report-stat-label">Total Revenue</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${salesmen.length > 0 ? (filteredSales.length / salesmen.length).toFixed(1) : 0}</div>
+            <div class="report-stat-label">Avg Sales per Person</div>
+        </div>
+    `;
+    
+    // Create performance chart
+    createPerformanceChart(salesmanPerformance);
+    
+    // Update table
+    updatePerformanceTable(salesmanPerformance);
+    
+    // Update summary
+    document.getElementById('reportSummary').innerHTML = `
+        <h4>Sales Performance Summary</h4>
+        <p>Number of active salespeople: <strong>${salesmen.length}</strong></p>
+        <p>Total transactions: <strong>${filteredSales.length}</strong></p>
+        <p>Total revenue generated: <strong class="profit-highlight">Tsh${totalRevenue.toFixed(2)}</strong></p>
+        <p>Average transactions per salesperson: <strong>${salesmen.length > 0 ? (filteredSales.length / salesmen.length).toFixed(1) : 0}</strong></p>
+    `;
+}
+
+// --- Top Products Report ---
+function generateTopProductsReport(filteredSales) {
+    // Group sales by product
+    const productSales = {};
+    filteredSales.forEach(sale => {
+        const product = products.find(p => p.id === sale.productId);
+        const productName = product ? product.name : sale.productId;
+        
+        if (!productSales[productName]) {
+            productSales[productName] = {
+                quantity: 0,
+                revenue: 0,
+                transactions: 0,
+                productId: sale.productId
+            };
+        }
+        productSales[productName].quantity += sale.quantity;
+        productSales[productName].revenue += sale.price * sale.quantity;
+        productSales[productName].transactions += 1;
+    });
+    
+    // Sort by revenue
+    const sortedProducts = Object.entries(productSales)
+        .sort((a, b) => b[1].revenue - a[1].revenue)
+        .slice(0, 10);
+    
+    const top5Revenue = sortedProducts.slice(0, 5).reduce((sum, [_, data]) => sum + data.revenue, 0);
+    const totalRevenue = Object.values(productSales).reduce((sum, data) => sum + data.revenue, 0);
+    const top5Percentage = totalRevenue > 0 ? (top5Revenue / totalRevenue) * 100 : 0;
+    
+    // Update stats
+    document.getElementById('reportStats').innerHTML = `
+        <div class="report-stat-item">
+            <div class="report-stat-value">${Object.keys(productSales).length}</div>
+            <div class="report-stat-label">Products Sold</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">Tsh${totalRevenue.toFixed(2)}</div>
+            <div class="report-stat-label">Total Revenue</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${top5Percentage.toFixed(1)}%</div>
+            <div class="report-stat-label">Top 5 Products %</div>
+        </div>
+        <div class="report-stat-item">
+            <div class="report-stat-value">${sortedProducts[0] ? sortedProducts[0][0] : 'N/A'}</div>
+            <div class="report-stat-label">Top Product</div>
+        </div>
+    `;
+    
+    // Create top products chart
+    createTopProductsChart(sortedProducts);
+    
+    // Update table
+    updateTopProductsTable(sortedProducts);
+    
+    // Update summary and show top products
+    document.getElementById('reportSummary').innerHTML = `
+        <h4>Top Products Summary</h4>
+        <p>Total products sold: <strong>${Object.keys(productSales).length}</strong></p>
+        <p>Total revenue from products: <strong class="profit-highlight">Tsh${totalRevenue.toFixed(2)}</strong></p>
+        <p>Top 5 products generate: <strong>${top5Percentage.toFixed(1)}%</strong> of total revenue</p>
+        <p>Best selling product: <strong>${sortedProducts[0] ? sortedProducts[0][0] : 'None'}</strong></p>
+    `;
+    
+    // Show top products grid
+    let topProductsHTML = '<h4>Top 10 Products by Revenue</h4>';
+    sortedProducts.forEach(([productName, data], index) => {
+        topProductsHTML += `
+            <div class="result-item">
+                <div class="result-info">
+                    <h4>#${index + 1} ${productName} (${data.productId})</h4>
+                    <p>Revenue: Tsh${data.revenue.toFixed(2)} | Quantity: ${data.quantity} | Transactions: ${data.transactions}</p>
+                </div>
+                <span class="badge badge-success">Tsh${data.revenue.toFixed(2)}</span>
+            </div>
+        `;
+    });
+    document.getElementById('topProductsGrid').innerHTML = topProductsHTML;
+}
+
+// --- Chart Creation Functions ---
+function createSalesChart(filteredSales) {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    
+    // Destroy existing chart
+    if (charts.salesChart) {
+        charts.salesChart.destroy();
+    }
+    
+    // Group sales by date
+    const salesByDate = {};
+    filteredSales.forEach(sale => {
+        if (!salesByDate[sale.date]) {
+            salesByDate[sale.date] = { revenue: 0, count: 0 };
+        }
+        salesByDate[sale.date].revenue += sale.price * sale.quantity;
+        salesByDate[sale.date].count += 1;
+    });
+    
+    const dates = Object.keys(salesByDate).sort();
+    const revenueData = dates.map(date => salesByDate[date].revenue);
+    const countData = dates.map(date => salesByDate[date].count);
+    
+    charts.salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Revenue',
+                    data: revenueData,
+                    borderColor: '#4361ee',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    tension: 0.3,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Number of Sales',
+                    data: countData,
+                    borderColor: '#f72585',
+                    backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                    tension: 0.3,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Sales Trend Over Time'
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Revenue (Tsh)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Number of Sales'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createProfitChart(salesWithProfit) {
+    const ctx = document.getElementById('comparisonChart').getContext('2d');
+    
+    // Destroy existing chart
+    if (charts.comparisonChart) {
+        charts.comparisonChart.destroy();
+    }
+    
+    // Group by date
+    const profitByDate = {};
+    salesWithProfit.forEach(sale => {
+        if (!profitByDate[sale.date]) {
+            profitByDate[sale.date] = { profit: 0, revenue: 0 };
+        }
+        profitByDate[sale.date].profit += sale.profit;
+        profitByDate[sale.date].revenue += sale.price * sale.quantity;
+    });
+    
+    const dates = Object.keys(profitByDate).sort();
+    const profitData = dates.map(date => profitByDate[date].profit);
+    const revenueData = dates.map(date => profitByDate[date].revenue);
+    
+    charts.comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: dates,
+            datasets: [
+                {
+                    label: 'Revenue',
+                    data: revenueData,
+                    backgroundColor: 'rgba(76, 201, 240, 0.5)',
+                    borderColor: '#4cc9f0',
+                    borderWidth: 1
+                },
+                {
+                    label: 'Profit',
+                    data: profitData,
+                    backgroundColor: 'rgba(67, 97, 238, 0.5)',
+                    borderColor: '#4361ee',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Revenue vs Profit Comparison'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Amount (Tsh)'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createInventoryChart() {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    
+    if (charts.salesChart) {
+        charts.salesChart.destroy();
+    }
+    
+    // Sort products by quantity
+    const sortedProducts = [...products].sort((a, b) => b.quantity - a.quantity).slice(0, 10);
+    
+    charts.salesChart = new Chart(ctx, {
+        type: 'horizontalBar',
+        data: {
+            labels: sortedProducts.map(p => p.name),
+            datasets: [{
+                label: 'Stock Quantity',
+                data: sortedProducts.map(p => p.quantity),
+                backgroundColor: sortedProducts.map(p => 
+                    p.quantity === 0 ? '#f72585' : 
+                    p.quantity < 10 ? '#f8961e' : '#4cc9f0'
+                ),
+                borderColor: '#212529',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Top 10 Products by Stock Level'
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Quantity in Stock'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createPerformanceChart(salesmanPerformance) {
+    const ctx = document.getElementById('comparisonChart').getContext('2d');
+    
+    if (charts.comparisonChart) {
+        charts.comparisonChart.destroy();
+    }
+    
+    const salesmen = Object.keys(salesmanPerformance);
+    const revenueData = salesmen.map(salesman => salesmanPerformance[salesman].revenue);
+    
+    charts.comparisonChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: salesmen,
+            datasets: [{
+                label: 'Revenue by Salesperson',
+                data: revenueData,
+                backgroundColor: [
+                    '#4361ee', '#3f37c9', '#4cc9f0', '#4895ef',
+                    '#f72585', '#f8961e', '#7209b7', '#3a0ca3'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Revenue Distribution by Salesperson'
+                }
+            }
+        }
+    });
+}
+
+function createTopProductsChart(sortedProducts) {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    
+    if (charts.salesChart) {
+        charts.salesChart.destroy();
+    }
+    
+    const top10 = sortedProducts.slice(0, 10);
+    
+    charts.salesChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: top10.map(([name]) => name.substring(0, 15) + (name.length > 15 ? '...' : '')),
+            datasets: [{
+                label: 'Revenue',
+                data: top10.map(([_, data]) => data.revenue),
+                backgroundColor: [
+                    '#4361ee', '#3f37c9', '#4cc9f0', '#4895ef',
+                    '#f72585', '#f8961e', '#7209b7', '#3a0ca3',
+                    '#560bad', '#480ca8'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Top 10 Products Revenue Distribution'
+                }
+            }
+        }
+    });
+}
+
+// --- Table Update Functions ---
+function updateReportTable(filteredSales) {
+    const header = document.getElementById('reportTableHeader');
+    const body = document.getElementById('reportTableBody');
+    
+    header.innerHTML = `
+        <tr>
+            <th>Date</th>
+            <th>Sales ID</th>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Salesman</th>
+        </tr>
+    `;
+    
+    body.innerHTML = '';
+    filteredSales.forEach(sale => {
+        const product = products.find(p => p.id === sale.productId);
+        const total = sale.price * sale.quantity;
+        
+        body.innerHTML += `
+            <tr>
+                <td>${sale.date}</td>
+                <td>${sale.id}</td>
+                <td>${product ? product.name : sale.productId}</td>
+                <td>${sale.quantity}</td>
+                <td>Tsh${sale.price.toFixed(2)}</td>
+                <td>Tsh${total.toFixed(2)}</td>
+                <td>${sale.payment}</td>
+                <td>${sale.salesman}</td>
+            </tr>
+        `;
+    });
+}
+
+function updateProfitTable(salesWithProfit) {
+    const header = document.getElementById('reportTableHeader');
+    const body = document.getElementById('reportTableBody');
+    
+    header.innerHTML = `
+        <tr>
+            <th>Date</th>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Revenue</th>
+            <th>Cost</th>
+            <th>Profit</th>
+            <th>Margin</th>
+            <th>Salesman</th>
+        </tr>
+    `;
+    
+    body.innerHTML = '';
+    salesWithProfit.forEach(sale => {
+        const product = products.find(p => p.id === sale.productId);
+        const cost = product ? product.cost : 0;
+        const revenue = sale.price * sale.quantity;
+        const totalCost = cost * sale.quantity;
+        
+        body.innerHTML += `
+            <tr>
+                <td>${sale.date}</td>
+                <td>${sale.productName}</td>
+                <td>${sale.quantity}</td>
+                <td>Tsh${revenue.toFixed(2)}</td>
+                <td>Tsh${totalCost.toFixed(2)}</td>
+                <td class="${sale.profit >= 0 ? 'profit-highlight' : 'loss-highlight'}">
+                    Tsh${sale.profit.toFixed(2)}
+                </td>
+                <td>${sale.margin.toFixed(1)}%</td>
+                <td>${sale.salesman}</td>
+            </tr>
+        `;
+    });
+}
+
+function updateInventoryTable() {
+    const header = document.getElementById('reportTableHeader');
+    const body = document.getElementById('reportTableBody');
+    
+    header.innerHTML = `
+        <tr>
+            <th>Product ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Cost</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Stock Value</th>
+            <th>Potential Revenue</th>
+            <th>Status</th>
+        </tr>
+    `;
+    
+    body.innerHTML = '';
+    products.forEach(product => {
+        const stockValue = product.cost * product.quantity;
+        const potentialRevenue = product.price * product.quantity;
+        const status = product.quantity === 0 ? 'Out of Stock' : 
+                      product.quantity < 10 ? 'Low Stock' : 'In Stock';
+        const statusClass = product.quantity === 0 ? 'badge-danger' : 
+                           product.quantity < 10 ? 'badge-warning' : 'badge-success';
+        
+        body.innerHTML += `
+            <tr>
+                <td>${product.id}</td>
+                <td>${product.name}</td>
+                <td>${product.location}</td>
+                <td>Tsh${product.cost.toFixed(2)}</td>
+                <td>Tsh${product.price.toFixed(2)}</td>
+                <td>${product.quantity}</td>
+                <td>Tsh${stockValue.toFixed(2)}</td>
+                <td>Tsh${potentialRevenue.toFixed(2)}</td>
+                <td><span class="badge ${statusClass}">${status}</span></td>
+            </tr>
+        `;
+    });
+}
+
+function updatePerformanceTable(salesmanPerformance) {
+    const header = document.getElementById('reportTableHeader');
+    const body = document.getElementById('reportTableBody');
+    
+    header.innerHTML = `
+        <tr>
+            <th>Salesperson</th>
+            <th>Transactions</th>
+            <th>Total Quantity</th>
+            <th>Total Revenue</th>
+            <th>Avg Transaction Value</th>
+            <th>Performance</th>
+        </tr>
+    `;
+    
+    body.innerHTML = '';
+    Object.entries(salesmanPerformance).forEach(([salesman, data]) => {
+        const avgValue = data.transactions > 0 ? data.revenue / data.transactions : 0;
+        const performance = avgValue > 1000 ? 'Excellent' : 
+                           avgValue > 500 ? 'Good' : 
+                           avgValue > 200 ? 'Average' : 'Below Average';
+        
+        body.innerHTML += `
+            <tr>
+                <td>${salesman}</td>
+                <td>${data.transactions}</td>
+                <td>${data.quantity}</td>
+                <td>Tsh${data.revenue.toFixed(2)}</td>
+                <td>Tsh${avgValue.toFixed(2)}</td>
+                <td><span class="badge ${
+                    performance === 'Excellent' ? 'badge-success' : 
+                    performance === 'Good' ? 'badge-info' : 
+                    performance === 'Average' ? 'badge-warning' : 'badge-danger'
+                }">${performance}</span></td>
+            </tr>
+        `;
+    });
+}
+
+function updateTopProductsTable(sortedProducts) {
+    const header = document.getElementById('reportTableHeader');
+    const body = document.getElementById('reportTableBody');
+    
+    header.innerHTML = `
+        <tr>
+            <th>Rank</th>
+            <th>Product</th>
+            <th>Product ID</th>
+            <th>Transactions</th>
+            <th>Total Quantity</th>
+            <th>Total Revenue</th>
+            <th>Avg Sale Price</th>
+        </tr>
+    `;
+    
+    body.innerHTML = '';
+    sortedProducts.forEach(([productName, data], index) => {
+        const avgPrice = data.transactions > 0 ? data.revenue / data.quantity : 0;
+        
+        body.innerHTML += `
+            <tr>
+                <td>#${index + 1}</td>
+                <td>${productName}</td>
+                <td>${data.productId}</td>
+                <td>${data.transactions}</td>
+                <td>${data.quantity}</td>
+                <td>Tsh${data.revenue.toFixed(2)}</td>
+                <td>Tsh${avgPrice.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+}
+
+// --- Report Tab Navigation ---
+function showReportTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        if (tab.id === 'chartTab' || tab.id === 'tableTab' || tab.id === 'summaryTab') {
+            tab.classList.remove('active');
+        }
+    });
+    
+    // Remove active class from all tab buttons
+    document.querySelectorAll('.report-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName + 'Tab').classList.add('active');
+    
+    // Add active class to clicked button
+    event.target.classList.add('active');
+}
+
+// --- Export Functions ---
+function exportReport(format) {
+    const reportType = document.getElementById('reportType').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    let content = `Shop Management System Report\n`;
+    content += `Report Type: ${document.getElementById('reportType').options[document.getElementById('reportType').selectedIndex].text}\n`;
+    content += `Date Range: ${startDate} to ${endDate}\n`;
+    content += `Generated on: ${new Date().toLocaleString()}\n\n`;
+    
+    if (format === 'csv') {
+        exportCSV(content);
+    } else {
+        printReport();
+    }
+}
+
+function exportCSV(content) {
+    // Get table data
+    const headers = [];
+    const rows = [];
+    
+    document.querySelectorAll('#reportTable thead th').forEach(th => {
+        headers.push(th.textContent);
+    });
+    
+    document.querySelectorAll('#reportTable tbody tr').forEach(tr => {
+        const row = [];
+        tr.querySelectorAll('td').forEach(td => {
+            row.push(td.textContent.replace('Tsh', '').trim());
+        });
+        rows.push(row);
+    });
+    
+    // Create CSV content
+    content += headers.join(',') + '\n';
+    rows.forEach(row => {
+        content += row.join(',') + '\n';
+    });
+    
+    // Create download link
+    const blob = new Blob([content], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `report_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function printReport() {
+    window.print();
+}
+
+function saveReport() {
+    const reportData = {
+        type: document.getElementById('reportType').value,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        salesman: document.getElementById('salesmanFilter').value,
+        generatedAt: new Date().toISOString(),
+        data: {
+            products: products,
+            sales: sales.filter(s => {
+                const saleDate = new Date(s.date);
+                const start = new Date(document.getElementById('startDate').value);
+                const end = new Date(document.getElementById('endDate').value);
+                const salesman = document.getElementById('salesmanFilter').value;
+                
+                return saleDate >= start && saleDate <= end && 
+                       (salesman === 'all' || s.salesman === salesman);
+            })
+        }
+    };
+    
+    const reports = JSON.parse(localStorage.getItem('savedReports') || '[]');
+    reports.push(reportData);
+    localStorage.setItem('savedReports', JSON.stringify(reports));
+    
+    alert('Report saved successfully!');
+}
+
+// --- Admin: Users ---
+function addUser(){
+    const uname = document.getElementById('newUsername').value;
+    const pwd = document.getElementById('newPassword').value;
+    const role = document.getElementById('newRole').value;
+    if(!uname||!pwd){ alert('Fill username & password'); return; }
+    if(users.find(u=>u.username===uname)){ alert('Username exists'); return; }
+    users.push({username:uname,password:pwd,role});
+    saveAll();
+    renderUsers();
+    updateAdminStats();
+    populateSalesmanFilter(); // Update salesman filter
+}
+
+function renderUsers(){
+    const tbody = document.querySelector('#usersTable tbody');
+    if(!tbody) return;
+    tbody.innerHTML='';
+    users.forEach(u=>{
+        tbody.innerHTML+=`
+            <tr>
+                <td>${u.username}</td>
+                <td><span class="badge ${u.role === 'admin' ? 'badge-success' : 'badge-warning'}">${u.role}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.username}')">Delete</button>
+                </td>
+            </tr>`;
+    });
+}
+
+function deleteUser(username) {
+    if (username === currentUser.username) {
+        alert('You cannot delete your own account!');
+        return;
+    }
+    
+    if(confirm('Are you sure you want to delete this user?')) {
+        users = users.filter(u => u.username !== username);
+        saveAll();
+        renderUsers();
+        updateAdminStats();
+        populateSalesmanFilter(); // Update salesman filter
+    }
+}
+
+// --- Admin: Products ---
+function addProduct(){
+    const name = document.getElementById('productName').value;
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const cost = parseFloat(document.getElementById('productCost').value);
+    const location = document.getElementById('productLocation').value;
+    const quantity = parseInt(document.getElementById('productQuantity').value);
+    if(!name||!price||!cost||!location||!quantity){ alert('Fill all fields'); return; }
+    const id = 'P'+(products.length+1).toString().padStart(3,'0');
+    products.push({id,name,price,cost,location,quantity});
+    saveAll();
+    renderProducts();
+    updateAdminStats();
+}
+
+function renderProducts(){
+    const tbody = document.querySelector('#productsTable tbody');
+    if(!tbody) return;
+    tbody.innerHTML='';
+    products.forEach(p=>{
+        tbody.innerHTML+=`<tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>Tsh${p.price.toFixed(2)}</td>
+            <td>Tsh${p.cost.toFixed(2)}</td>
+            <td>${p.location}</td>
+            <td>${p.quantity}</td>
+            <td>
+                <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function deleteProduct(id){
+    products = products.filter(p=>p.id!==id);
+    saveAll();
+    renderProducts();
+    updateAdminStats();
+}
+
+// --- Salesman: Search ---
+function searchProduct(){
+    const query = document.getElementById('searchQuery').value.toLowerCase();
+    const resultDiv = document.getElementById('searchResult');
+    const res = products.filter(p=>p.name.toLowerCase().includes(query)||p.id.toLowerCase().includes(query));
+    resultDiv.innerHTML='';
+    
+    if(res.length){ 
+        res.forEach(p => {
+            const stockStatus = p.quantity > 10 ? 
+                `<span class="badge badge-success">In Stock</span>` : 
+                `<span class="badge badge-danger">Low Stock</span>`;
+                
+            resultDiv.innerHTML += `
+                <div class="result-item">
+                    <div class="result-info">
+                        <h4>${p.name} (${p.id}) ${stockStatus}</h4>
+                        <p>Price: Tsh${p.price.toFixed(2)} | Location: ${p.location} | Quantity: ${p.quantity}</p>
+                    </div>
+                    <button class="btn btn-sm btn-info" onclick="fillProductId('${p.id}')">Select</button>
+                </div>
+            `;
+        });
+    } else {
+        resultDiv.innerHTML='<div class="result-item">No product found</div>';
+    }
+}
+
+function fillProductId(id) {
+    document.getElementById('saleProductId').value = id;
+    // Switch to sales transaction tab
+    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    
+    document.querySelector('.menu-item[data-tab="sales-transactions"]').classList.add('active');
+    document.getElementById('sales-transactions').classList.add('active');
+}
+
+// --- Salesman: Add Sale ---
+function addSale(){
+    const productId = document.getElementById('saleProductId').value;
+    const quantity = parseInt(document.getElementById('saleQuantity').value);
+    const payment = document.getElementById('paymentMethod').value;
+    const product = products.find(p=>p.id===productId);
+    if(!product){ alert('Product not found'); return; }
+    if(quantity>product.quantity){ alert('Not enough stock'); return; }
+
+    const id='S'+(sales.length+1).toString().padStart(3,'0');
+    sales.push({id,productId,quantity,price:product.price,payment,date:new Date().toISOString().split('T')[0],salesman:currentUser.username});
+    product.quantity -= quantity;
+    saveAll();
+    renderTransactions();
+    updateSalesStats();
+    alert('Sale added successfully');
+    
+    // Clear form
+    document.getElementById('saleProductId').value = '';
+    document.getElementById('saleQuantity').value = '';
+}
+
+// --- Render Salesman Transactions ---
+function renderTransactions(){
+    const tbody=document.querySelector('#transactionsTable tbody');
+    if(!tbody) return;
+    tbody.innerHTML='';
+    
+    const userSales = sales.filter(s=>s.salesman===currentUser?.username);
+    userSales.forEach(s=>{
+        const product = products.find(p=>p.id===s.productId);
+        tbody.innerHTML+=`<tr>
+            <td>${s.id}</td>
+            <td>${product?product.name:s.productId}</td>
+            <td>${s.quantity}</td>
+            <td>Tsh${s.price.toFixed(2)}</td>
+            <td>${s.payment}</td>
+            <td>${s.date}</td>
+        </tr>`;
+    });
+}
+
+// --- Initialize ---
+document.addEventListener('DOMContentLoaded',()=>{
+    if(currentUser) renderDashboard();
+    
+    // Set default date values
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+    document.getElementById('endDate').value = today.toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
