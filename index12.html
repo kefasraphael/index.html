@@ -6,7 +6,6 @@
 <title>Shop Management System</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<!-- Add Chart.js for reports -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root {
@@ -1465,6 +1464,20 @@ function populateSalesmanFilter() {
     });
 }
 
+// --- Helper: Generate Unique ID ---
+function generateId(prefix, dataArray) {
+    if (dataArray.length === 0) return prefix + '001';
+    
+    // Extract numbers from IDs, handle cases where ID might not match pattern
+    const numbers = dataArray.map(item => {
+        const num = parseInt(item.id.replace(prefix, ''), 10);
+        return isNaN(num) ? 0 : num;
+    });
+    
+    const maxId = Math.max(...numbers);
+    return prefix + (maxId + 1).toString().padStart(3, '0');
+}
+
 // --- Report Generation ---
 function generateReport() {
     const reportType = document.getElementById('reportType').value;
@@ -1971,7 +1984,7 @@ function createInventoryChart() {
     const sortedProducts = [...products].sort((a, b) => b.quantity - a.quantity).slice(0, 10);
     
     charts.salesChart = new Chart(ctx, {
-        type: 'horizontalBar',
+        type: 'bar', // Standard bar chart
         data: {
             labels: sortedProducts.map(p => p.name),
             datasets: [{
@@ -1986,6 +1999,7 @@ function createInventoryChart() {
             }]
         },
         options: {
+            indexAxis: 'y', // This makes the bar chart horizontal
             responsive: true,
             plugins: {
                 title: {
@@ -2430,7 +2444,10 @@ function addProduct(){
     const location = document.getElementById('productLocation').value;
     const quantity = parseInt(document.getElementById('productQuantity').value);
     if(!name||!price||!cost||!location||!quantity){ alert('Fill all fields'); return; }
-    const id = 'P'+(products.length+1).toString().padStart(3,'0');
+    
+    // FIXED: Use generateId helper
+    const id = generateId('P', products);
+    
     products.push({id,name,price,cost,location,quantity});
     saveAll();
     renderProducts();
@@ -2493,12 +2510,7 @@ function searchProduct(){
 
 function fillProductId(id) {
     document.getElementById('saleProductId').value = id;
-    // Switch to sales transaction tab
-    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    
-    document.querySelector('.menu-item[data-tab="sales-transactions"]').classList.add('active');
-    document.getElementById('sales-transactions').classList.add('active');
+    // Switch to add sale tab logic could go here, but for simplicity we just fill the ID
 }
 
 // --- Salesman: Add Sale ---
@@ -2510,7 +2522,9 @@ function addSale(){
     if(!product){ alert('Product not found'); return; }
     if(quantity>product.quantity){ alert('Not enough stock'); return; }
 
-    const id='S'+(sales.length+1).toString().padStart(3,'0');
+    // FIXED: Use generateId helper
+    const id = generateId('S', sales);
+    
     sales.push({id,productId,quantity,price:product.price,payment,date:new Date().toISOString().split('T')[0],salesman:currentUser.username});
     product.quantity -= quantity;
     saveAll();
